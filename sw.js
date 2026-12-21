@@ -1,4 +1,4 @@
-const CACHE_NAME = "mahmalji-smeg-2027-v4";
+const CACHE_NAME = "mahmalji-smeg-2027-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,15 +28,12 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req).then((resp) => {
-        if (resp && resp.ok) {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-        }
-        return resp;
-      }).catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(req).then((resp) => {
+      if (resp && resp.ok) {
+        const clone = resp.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+      }
+      return resp;
+    }).catch(() => caches.match(req))
   );
 });
